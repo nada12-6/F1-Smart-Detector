@@ -21,3 +21,5 @@ psycopg[binary]
 python-dotenv
 
 groq
+fastapi
+uvicorn[standard]

@@ -1,0 +1,147 @@
+:root {
+  --bg: #12100f;
+  --ink: #fff8e9;
+  --muted: #d0c3b5;
+  --red: #ff503a;
+  --scarlet: #c51e14;
+  --leather: #7e211d;
+  --ivory: #f1e6cf;
+  --yellow: #ffdc55;
+  --green: #9ed1a7;
+}
+
+.scuderia .night-scene {
+  background: radial-gradient(ellipse at 98% 16%, #792015, transparent 49%),
+              radial-gradient(ellipse at 43% 100%, #412414, transparent 58%), #12100f;
+}
+.scuderia .night-scene::before { opacity: .14; filter: saturate(.2) sepia(.35); }
+.scuderia .night-scene::after {
+  background: linear-gradient(120deg, transparent 79%, #eb3e2638 79.4%, transparent 80%),
+              linear-gradient(123deg, transparent 89%, #e6b76b35 89.5%, transparent 90%),
+              linear-gradient(90deg, #130f0de0, transparent 74%);
+}
+.scuderia .night-spotlight {
+  background: radial-gradient(ellipse 380px 275px at var(--light-x, 50%) var(--light-y, 35%),
+    #fff1cb32, #ff5b3022 42%, transparent 100%);
+}
+.scuderia .sidebar {
+  background: linear-gradient(150deg, #2a1714, #141110 58%, #251614);
+  border-color: #4d352b;
+}
+.scuderia nav button[aria-current="page"] {
+  background: linear-gradient(90deg, #64241e, #291815);
+  border-color: #893e31;
+  border-left-color: var(--red);
+}
+.scuderia nav button:hover:not([aria-current]) { background: #422620; }
+.scuderia .nav-icon { color: #ff8c70; }
+.scuderia .mark, .scuderia .primary { background: var(--scarlet); color: #fffdf5; }
+.scuderia .primary:hover { background: #dd271d; }
+.scuderia :is(button, select, a, input):focus-visible { outline-color: var(--yellow); }
+.scuderia :is(.text-button, a) { color: #ffd584; }
+
+.scuderia .hero {
+  border-color: #8c4535;
+  box-shadow: 0 24px 62px #0a0808bf, 0 0 34px #b721152b;
+}
+.scuderia .hero::before {
+  background: linear-gradient(130deg, #772019, #341915 56%, #1d1412);
+}
+.scuderia .hero-artwork { background: #161211; border-color: #9d5944; }
+.scuderia .hero-artwork img { filter: saturate(.85) sepia(.12); }
+.scuderia .hero-artwork::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: repeating-conic-gradient(#f1e6cf 0% 25%, #181310 0% 50%) 0 0 / 12px 12px;
+  opacity: .84;
+  pointer-events: none;
+}
+.scuderia .hero .kicker, .scuderia .kicker { color: #e9b980; }
+.scuderia .hero-title .title-word-outline {
+  color: var(--yellow);
+  text-shadow: 3px 3px #781a12;
+}
+.scuderia .start-lights span { background: #ff6347; box-shadow: 0 0 9px #f53e235e; }
+.scuderia .edition {
+  color: #302015;
+  background: var(--ivory);
+  border: 1px dashed #755a3e;
+  border-left: 4px solid var(--scarlet);
+  transform: rotate(-2deg);
+}
+.scuderia .hero-summary {
+  background-image: linear-gradient(90deg, #ff513d 52%, #ffe063 52% 82%, #f1e6cf 82%);
+}
+
+.scuderia .panel {
+  background: linear-gradient(145deg, #30211d, #1c1715 77%);
+  border-color: #554038;
+}
+.scuderia .archive-strip {
+  background: linear-gradient(112deg, #f8eed9, #e2cbb1);
+  border-color: #e3bf9f;
+}
+.scuderia .archive-strip div:nth-child(n) strong { color: #8f2118; }
+.scuderia .archive-strip div:nth-child(3) strong { color: #58441e; }
+.scuderia .archive-strip div:nth-child(4) strong { color: #305845; }
+.scuderia .profile-card { background: #241815; border-color: #774436; border-top-color: var(--red); }
+.scuderia .profile-banner small { color: #ecad7d; }
+.scuderia .profile-stats div:nth-child(2) strong { color: var(--yellow); }
+.scuderia .profile-stats div:nth-child(3) strong { color: #ff9b72; }
+.scuderia .profile-stats div:nth-child(4) strong { color: var(--green); }
+.scuderia :is(.field select, .field input, .chat input) { background: #211816; border-color: #72594b; }
+
+.scuderia .table-wrap {
+  border-radius: 5px;
+  border-color: #63483d;
+  background: #231917;
+}
+.scuderia .table-wrap thead th {
+  background: var(--ivory);
+  color: #3c2218;
+  border-bottom-color: var(--scarlet);
+}
+.scuderia .table-wrap tbody :is(th, td) { border-top-color: #95664d45; }
+.scuderia .table-wrap tbody tr:nth-child(odd) { background: #281c18; }
+.scuderia .table-wrap tbody tr:nth-child(even) { background: #34221d; }
+.scuderia .table-wrap tbody tr:hover { background: #4c2c23; }
+.scuderia .timing-position { color: #ffead3; background: #452f25; border-color: #805a46; }
+.scuderia .timing-position[data-podium="1"] { color: #ffe56f; background: #54401d; border-color: #a58235; }
+.scuderia .timing-position[data-podium="2"] { color: #fff5df; background: #55433a; border-color: #9f8373; }
+.scuderia .timing-position[data-podium="3"] { color: #ffad83; background: #49261b; border-color: #9b5d43; }
+.scuderia #profile-results td:last-child { color: var(--green); }
+.scuderia .meter { background: #53362d; }
+.scuderia .meter span { background: linear-gradient(90deg, #a51d18, #ee523d); }
+.scuderia #driver-table tr:first-child .meter span { background: linear-gradient(90deg, #e12c23, #ffda55); }
+.scuderia #driver-table tr:nth-child(2) .meter span { background: linear-gradient(90deg, #be3725, #ffe0bb); }
+.scuderia #driver-table tr:nth-child(3) .meter span { background: linear-gradient(90deg, #aa3022, #ff9571); }
+.scuderia .podium-row { background: #37251e; border-color: #785642; }
+.scuderia .podium-row:first-child { background: #5b211a; border-color: #a95336; }
+.scuderia .podium-row:nth-child(3) { background: #43291f; border-color: #82543e; }
+.scuderia .podium-row:first-child .rank { color: var(--yellow); }
+.scuderia .podium-row:nth-child(2) .rank { color: #f7ebd8; }
+.scuderia .podium-row:nth-child(3) .rank { color: #ffb48f; }
+.scuderia .metric:nth-child(1) strong { color: var(--yellow); }
+.scuderia .metric:nth-child(2) strong { color: #ffcba1; }
+.scuderia .metric:nth-child(3) strong { color: var(--green); }
+.scuderia .metric:nth-child(4) strong { color: #ff9180; }
+.scuderia .matrix td[data-correct] { background: #2c4333; color: #c1ebc1; }
+.scuderia .matrix td[data-error] { background: #51241e; color: #ffc0a9; }
+.scuderia .track-illustration {
+  background-image: linear-gradient(#f5ca9513 1px, transparent 1px),
+                    linear-gradient(90deg, #f5ca9513 1px, transparent 1px),
+                    radial-gradient(ellipse at 50% 42%, #57251b, #221613 72%);
+}
+.scuderia .track-halo { stroke: #ff4d2c; }
+.scuderia .track-line { stroke: #ffb34f; }
+.scuderia .race-link:hover { border-color: var(--yellow); }
+.scuderia .archive-circuit { width: min(640px, 90vw); color: var(--ink); }
+.scuderia .archive-circuit::backdrop { background: #100c0be0; }
+.scuderia #archive-circuit-map { margin-top: 12px; }
+
+@media (max-width: 760px) {
+  .scuderia .sidebar { border-bottom-color: #634138; }
+  .scuderia .hero-artwork::after { height: 8px; background-size: 8px 8px; }
+}
