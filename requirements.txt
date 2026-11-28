@@ -5,3 +5,19 @@ imbalanced-learn
 matplotlib
 seaborn
 jupyter
+# RAG - Document processing
+pdfplumber
+
+# RAG - Chunking and embeddings
+transformers
+sentence-transformers
+torch
+
+# Database
+supabase
+psycopg[binary]
+
+# Configuration
+python-dotenv
+
+groq

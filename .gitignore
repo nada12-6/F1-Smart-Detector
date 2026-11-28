@@ -7,6 +7,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.env
 
 # Jupyter
 .ipynb_checkpoints/
@@ -15,3 +16,4 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+tempCodeRunnerFile.py
