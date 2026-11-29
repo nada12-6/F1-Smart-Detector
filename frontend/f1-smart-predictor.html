@@ -535,10 +535,65 @@ function resetPrediction() {
   byId("prediction-status").textContent = status;
 }
 
-function renderEstimates() {
-  const scores = boxboxPredictions.races[selectedRace().id];
-  if (!scores?.length) return;
+async function renderEstimates() {
+  const raceId = Number(selectedRace().id);
   const model = byId("model").value;
+
+  const apiModel = model === "randomForest"
+    ? "random_forest"
+    : "xgboost";
+
+  const metadata = boxboxPredictions.races[raceId] || [];
+
+  byId("prediction-status").textContent =
+    "Prédiction en cours...";
+
+  let scores;
+
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:8001/predict",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          race_id: raceId,
+          model: apiModel
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const predictions = await response.json();
+
+    scores = predictions.map(prediction => {
+      const driver = metadata.find(
+        d => Number(d.id) === prediction.driver_id
+      );
+
+      return {
+        id: prediction.driver_id,
+        name: driver?.name ?? `Pilote ${prediction.driver_id}`,
+        team: driver?.team ?? `Écurie ${prediction.constructor_id}`,
+        grid: driver?.grid ?? null,
+        [model]: prediction.proba_top3
+      };
+    });
+
+  } catch (error) {
+    console.error(error);
+    byId("estimates").hidden = true;
+    byId("prediction-status").textContent =
+      "Impossible de récupérer les prédictions.";
+    return;
+  }
+
+  if (!scores.length) return;
   const ranked = [...scores].sort((a, b) =>
     b[model] - a[model] || (a.grid ?? Infinity) - (b.grid ?? Infinity) || a.id - b.id
   );
@@ -601,10 +656,13 @@ byId("model").addEventListener("change", () => {
   if (byId("estimates").hidden) resetPrediction();
   else renderEstimates();
 });
-byId("prediction-form").addEventListener("submit", event => {
+byId("prediction-form").addEventListener("submit", async event => {
   event.preventDefault();
-  renderEstimates();
-  if (!byId("estimates").hidden) byId("estimates").scrollIntoView({block:"nearest"});
+  await renderEstimates();
+
+  if (!byId("estimates").hidden) {
+    byId("estimates").scrollIntoView({block:"nearest"});
+  }
 });
 
 const numberFormat = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 2});

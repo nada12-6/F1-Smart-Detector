@@ -1,9 +1,8 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.routes.chat import router as chat_router
 
-app = FastAPI(title="F1 Smart Predictor API")
+app = FastAPI(title="F1 Smart Predictor - RAG API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,6 +13,7 @@ app.add_middleware(
 
 app.include_router(chat_router)
 
+
 @app.get("/")
 def home():
-    return {"message": "F1 Smart Predictor API is running"}
+    return {"message": "RAG API is running"}
