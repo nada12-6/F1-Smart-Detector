@@ -2,6 +2,10 @@
 data/raw/*
 !data/raw/.gitkeep
 
+# Aperçu du prochain GP, généré localement
+/data/processed/upcoming_race_features.csv
+/frontend/upcoming_race.json
+
 # Python
 __pycache__/
 *.pyc

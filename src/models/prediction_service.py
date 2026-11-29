@@ -32,12 +32,17 @@ class PredictionService:
         self.data = pd.read_csv(
             project_root / "data/processed/f1_dataset_final.csv"
         )
+        self.preview_path = project_root / "data/processed/upcoming_race_features.csv"
 
     def get_race_data(self, race_id):
 
         race_data = self.data[
             self.data["race_id"] == race_id
         ].copy()
+
+        if race_data.empty and self.preview_path.is_file():
+            preview = pd.read_csv(self.preview_path)
+            race_data = preview.loc[preview["race_id"].eq(race_id)].copy()
 
         if race_data.empty:
             raise ValueError("Race not found")

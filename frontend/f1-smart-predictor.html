@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Box Box Scuderia Red · F1 Smart Detector</title>
+<title>Box Box Scuderia HD · F1 Smart Detector</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0c;--panel:#141416;--line:#35353b;--ink:#f7f5f6;--muted:#b6b1ba;--red:#ff334f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 'Segoe UI',Arial,sans-serif}
@@ -188,6 +188,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#f3bf95}
 <link rel="stylesheet" href="boxbox.css">
 <link rel="stylesheet" href="pit-wall.css">
 <link rel="stylesheet" href="scuderia-red.css">
+<link rel="stylesheet" href="scuderia-hd.css">
 </head>
 <body class="pit-wall scuderia">
 <div class="night-scene" aria-hidden="true">
@@ -207,11 +208,20 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#f3bf95}
 </aside>
 <main><div class="wrap">
 <section id="prediction" class="page stack" hidden>
-<header class="heading"><div><p class="kicker" id="season-title"></p><h1 id="race-title"></h1></div></header>
+<header class="heading">
+  <div><p class="kicker" id="season-title"></p><h1 id="race-title"></h1></div>
+  <button type="button" class="text-button" id="refresh-upcoming-race">Actualiser le prochain GP</button>
+</header>
 <form class="panel setup" id="prediction-form">
 <div class="field"><label for="season">Saison</label><select id="season"></select></div>
 <div class="field"><label for="race">Grand Prix</label><select id="race"></select></div>
-<div class="field"><label for="model">Modèle</label><select id="model"><option value="xgboost">XGBoost</option><option value="randomForest">Random Forest</option></select></div>
+<fieldset id="model" class="model-picker">
+  <legend>Modèle de prédiction</legend>
+  <div class="model-options">
+    <label><input type="radio" name="prediction-model" value="xgboost" checked><span>XGBoost</span></label>
+    <label><input type="radio" name="prediction-model" value="randomForest"><span>Random Forest</span></label>
+  </div>
+</fieldset>
 <button class="primary" id="run-prediction" type="submit">Afficher la prédiction</button>
 </form>
 <p class="caption race-status" id="prediction-status" role="status"></p>
@@ -249,7 +259,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#f3bf95}
   <button type="button" class="primary" data-open="prediction">Explorer les Grands Prix</button>
 </div>
 <figure class="hero-artwork">
-  <img src="boxbox-grid-lineup.png" alt="Monoplaces de Formule 1 alignées devant des bandes aux couleurs des écuries" fetchpriority="high">
+  <img src="boxbox-livery-montage.png" width="1536" height="1024" alt="Montage de livrées de Formule 1 sur des bandes aux couleurs des écuries" fetchpriority="high">
   <span class="artwork-sweep" aria-hidden="true"></span>
 </figure>
 </header>
@@ -300,7 +310,16 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#f3bf95}
 </section>
 <section id="performance" class="page stack" hidden>
 <header class="heading"><div><p class="kicker">Évaluation</p><h1>Performances</h1></div></header>
-<div class="section-head"><h2 class="rule" id="evaluated-model"></h2><div class="field"><label for="evaluation-model">Modèle évalué</label><select id="evaluation-model"><option value="xgboost">XGBoost</option><option value="randomForest">Random Forest</option></select></div><span class="muted" id="evaluation-period"></span></div>
+<div class="section-head performance-toolbar">
+  <div><h2 class="rule" id="evaluated-model"></h2><p class="muted" id="evaluation-period"></p></div>
+  <fieldset id="evaluation-model" class="model-picker">
+    <legend>Modèle évalué</legend>
+    <div class="model-options">
+      <label><input type="radio" name="performance-model" value="xgboost" checked><span>XGBoost</span></label>
+      <label><input type="radio" name="performance-model" value="randomForest"><span>Random Forest</span></label>
+    </div>
+  </fieldset>
+</div>
 <section class="panel metric-grid" aria-label="Mesures du modèle" id="evaluation-metrics"></section>
 <div class="evaluation-grid">
   <section class="panel matrix">
@@ -314,13 +333,17 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#f3bf95}
   <section class="panel">
     <h2 class="rule">Protocole</h2>
     <div class="eval-context" id="evaluation-context"></div>
-    <p class="evaluation-note">Source : évaluation locale sur <code>f1_dataset_final.csv</code>.</p>
+    <p class="evaluation-note">Source : évaluation de l’équipe sur <code>f1_dataset_final.csv</code>.</p>
   </section>
 </div>
 </section>
 <section id="method" class="page article" hidden>
 <header class="heading"><div><p class="kicker">Données et modèles</p><h1>Méthodologie</h1></div></header>
-<div class="panel"><h2>Prédire une place dans le Top 3</h2><p>Random Forest et XGBoost utilisent treize variables, dont la grille et l’historique du pilote et de l’écurie. Chaque modèle est entraîné une seule fois sur 2014–2023, puis évalué sur 2024–2026. Les historiques peuvent utiliser les courses déjà disputées au moment de la prédiction. Le classement estimé présente les trois pilotes ayant les scores les plus élevés.</p><h2>Lire les estimations</h2><p>Il s’agit de simulations historiques calculées sur les courses intégrées au dataset. La liste des partants provient des résultats archivés. Chaque pourcentage est un score individuel et les trois pilotes affichés peuvent être classés dans un autre ordre à l’arrivée.</p><h2>Lire l’historique</h2><p>Les profils résument les résultats de Grand Prix présents dans f1_merged_2014.csv, avec une saison 2026 partielle. Les engagements comptent les Grands Prix distincts. Les victoires et podiums utilisent la position finale disponible. Pour une écurie, deux pilotes sur le même podium comptent pour deux podiums.</p></div>
+<div class="method-grid">
+  <article class="method-card"><h2>Avant la course</h2><p>XGBoost et Random Forest estiment les chances de finir dans le Top 3 à partir de la grille et de l’historique du pilote et de l’écurie.</p></article>
+  <article class="method-card"><h2>Le test</h2><p>Les modèles de l’équipe sont entraînés sur <strong>2014–2023</strong>. Ils sont évalués sur <strong>2024–2026</strong>. La page Prédictions propose les courses de <strong>2025–2026</strong> présentes dans le jeu de données.</p></article>
+  <article class="method-card"><h2>Le podium estimé</h2><p>La simulation présente les trois pilotes aux scores les plus élevés. Le podium réel est affiché séparément.</p></article>
+</div>
 </section>
 <section id="assistant" class="page article" hidden>
     <header class="heading">
@@ -397,13 +420,21 @@ const byId = id => document.getElementById(id);
 const nav = document.querySelectorAll("[data-page]");
 const seasonSelect = byId("season");
 const raceSelect = byId("race");
+let upcomingRace;
+
+function predictionRaces(year) {
+  const races = f1History.seasons[year] ?? [];
+  if (upcomingRace?.year !== year) return races;
+  return [...races.filter(race => race.id !== upcomingRace.race.id), upcomingRace.race]
+    .sort((a, b) => a.round - b.round);
+}
 
 function selectedRace() {
-  return f1History.seasons[seasonSelect.value].find(race => race.id === raceSelect.value);
+  return predictionRaces(seasonSelect.value).find(race => race.id === raceSelect.value);
 }
 
 function showSeason(preferredCircuit) {
-  const races = f1History.seasons[seasonSelect.value];
+  const races = predictionRaces(seasonSelect.value);
   raceSelect.replaceChildren();
   for (const race of races) {
     raceSelect.add(new Option(String(race.round).padStart(2, "0") + " · " + race.title, race.id));
@@ -468,6 +499,11 @@ function updateCircuit(race, showPhoto = false) {
   frame.hidden = !showPhoto;
   graphic.hidden = showPhoto;
   if (!showPhoto) {
+    if (!boxboxCircuits[race.circuitRef]) {
+      graphic.replaceChildren();
+      credit.textContent = "Tracé du circuit indisponible.";
+      return;
+    }
     graphic.replaceChildren(trackGraphic(race));
     credit.textContent = "Tracé de référence · Tomislav Bacinger (MIT) · Configuration selon la source";
     return;
@@ -499,7 +535,10 @@ function updateRace() {
   updateCircuit(race);
   const country = {UK: "Royaume-Uni", Italy: "Italie"}[race.country] ?? race.country;
   byId("circuit-location").textContent = [race.location, country].filter(Boolean).join(" · ");
-  byId("circuit-archive").textContent = date + " · " + numberFormat.format(boxboxCircuits[race.circuitRef].length / 1000) + " km";
+  const circuit = boxboxCircuits[race.circuitRef];
+  byId("circuit-archive").textContent = circuit
+    ? date + " · " + numberFormat.format(circuit.length / 1000) + " km"
+    : date;
   const historical = byId("historical-podium");
   historical.replaceChildren();
   for (const driver of race.podium) {
@@ -522,31 +561,50 @@ function updateRace() {
   resetPrediction();
 }
 
+let pendingPrediction;
+
+function predictionDrivers(race) {
+  return upcomingRace && race?.id === upcomingRace.race.id
+    ? upcomingRace.drivers
+    : boxboxPredictions.races[race?.id];
+}
+
 function resetPrediction() {
+  pendingPrediction?.abort();
+  pendingPrediction = undefined;
   const race = selectedRace();
-  const available = Boolean(boxboxPredictions.races[race?.id]?.length);
+  const available = Boolean(predictionDrivers(race)?.length);
+  const upcoming = upcomingRace && race?.id === upcomingRace.race.id;
   byId("run-prediction").disabled = !available;
   byId("podium").replaceChildren();
   byId("estimates").hidden = true;
   let status = "Simulation historique · Choisis un modèle pour afficher ses estimations.";
-  if (!available) {
+  if (upcoming) {
+    status = available ? "Prédiction avant course · Grille publiée." : "En attente de la grille.";
+  } else if (!available) {
     status = "Les données nécessaires à la prédiction de cette manche ne sont pas disponibles.";
   }
   byId("prediction-status").textContent = status;
 }
 
 async function renderEstimates() {
-  const raceId = Number(selectedRace().id);
-  const model = byId("model").value;
+  const race = selectedRace();
+  const metadata = predictionDrivers(race);
+  if (!metadata?.length) return;
+  const raceId = Number(race.id);
+  const model = byId("model").querySelector("input:checked").value;
 
   const apiModel = model === "randomForest"
     ? "random_forest"
     : "xgboost";
 
-  const metadata = boxboxPredictions.races[raceId] || [];
-
-  byId("prediction-status").textContent =
-    "Prédiction en cours...";
+  pendingPrediction?.abort();
+  const request = new AbortController();
+  pendingPrediction = request;
+  byId("estimates").hidden = true;
+  const submit = byId("run-prediction");
+  submit.disabled = true;
+  byId("prediction-status").textContent = "Prédiction en cours…";
 
   let scores;
 
@@ -555,6 +613,7 @@ async function renderEstimates() {
       "http://127.0.0.1:8001/predict",
       {
         method: "POST",
+        signal: request.signal,
         headers: {
           "Content-Type": "application/json"
         },
@@ -570,6 +629,10 @@ async function renderEstimates() {
     }
 
     const predictions = await response.json();
+    if (request.signal.aborted) return;
+    if (!Array.isArray(predictions) || !predictions.length) {
+      throw new Error("No prediction returned");
+    }
 
     scores = predictions.map(prediction => {
       const driver = metadata.find(
@@ -586,14 +649,18 @@ async function renderEstimates() {
     });
 
   } catch (error) {
+    if (request.signal.aborted) return;
     console.error(error);
-    byId("estimates").hidden = true;
     byId("prediction-status").textContent =
-      "Impossible de récupérer les prédictions.";
+      "Impossible de récupérer les prédictions. Vérifie que l’API ML est accessible sur le port 8001.";
     return;
+  } finally {
+    if (pendingPrediction === request) {
+      pendingPrediction = undefined;
+      submit.disabled = false;
+    }
   }
 
-  if (!scores.length) return;
   const ranked = [...scores].sort((a, b) =>
     b[model] - a[model] || (a.grid ?? Infinity) - (b.grid ?? Infinity) || a.id - b.id
   );
@@ -645,7 +712,10 @@ async function renderEstimates() {
   });
   byId("estimates").hidden = false;
   byId("estimates-title").textContent = "Podium estimé · " + modelNames[model];
-  byId("prediction-status").textContent = modelNames[model] + " · Entraînement " + boxboxPredictions.evaluation.trainPeriod + " · Simulation historique.";
+  const predictionType = race.id === upcomingRace?.race.id
+    ? "Prédiction avant course."
+    : "Simulation historique.";
+  byId("prediction-status").textContent = modelNames[model] + " · Entraînement " + boxboxPredictions.evaluation.trainPeriod + " · " + predictionType;
 }
 
 nav.forEach(button => button.addEventListener("click", () => openPage(button.dataset.page)));
@@ -653,8 +723,8 @@ document.querySelectorAll("[data-open]").forEach(button => button.addEventListen
 seasonSelect.addEventListener("change", () => showSeason());
 raceSelect.addEventListener("change", updateRace);
 byId("model").addEventListener("change", () => {
-  if (byId("estimates").hidden) resetPrediction();
-  else renderEstimates();
+  if (pendingPrediction || !byId("estimates").hidden) renderEstimates();
+  else resetPrediction();
 });
 byId("prediction-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -669,7 +739,7 @@ const numberFormat = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 2});
 const percentage = new Intl.NumberFormat("fr-FR", {style:"percent", minimumFractionDigits:1, maximumFractionDigits:1});
 
 function renderPerformance() {
-  const model = byId("evaluation-model").value;
+  const model = byId("evaluation-model").querySelector("input:checked").value;
   const evaluation = boxboxPredictions.evaluation;
   const result = evaluation.models[model];
   byId("evaluated-model").textContent = modelNames[model];
@@ -711,8 +781,8 @@ function renderPerformance() {
   byId("evaluation-interpretation").textContent = found + " podiums détectés sur " + (found + missed) + ".";
   const testEnd = evaluation.testEnd.split("-").reverse().join("/");
   for (const detail of [
-    "Entraînement " + evaluation.trainPeriod + " · " + numberFormat.format(evaluation.trainRows) + " lignes. Le même modèle est utilisé sur les deux saisons de test.",
-    "La matrice applique un seuil de 50 %.",
+    "Entraînement " + evaluation.trainPeriod + " · " + numberFormat.format(evaluation.trainRows) + " lignes. Le même modèle est utilisé sur les saisons de test.",
+    "La matrice utilise le seuil de 50 % du protocole d’évaluation de chaque modèle.",
     "Test " + evaluation.testPeriod + " · " + numberFormat.format(evaluation.testRows) + " lignes sur " + evaluation.testRaces + " Grands Prix, jusqu’au " + testEnd + ".",
     "Par course, les trois scores les plus élevés retrouvent " + percentage.format(result.top3Rate) + " des places de podium. Les trois pilotes sont trouvés dans " + percentage.format(result.exactPodium) + " des courses.",
     "Une prédiction systématique « hors Top 3 » donne " + percentage.format(result.baseline) + " d’exactitude sur ce test."
@@ -869,8 +939,66 @@ for (const ref of Object.keys(circuitPreviews)) {
 }
 seasonSelect.value = "2025";
 showSeason("monaco");
-</script>
 
+const refreshRaceButton = byId("refresh-upcoming-race");
+
+async function loadUpcomingRace(update = false) {
+  if (update) {
+    refreshRaceButton.disabled = true;
+    refreshRaceButton.textContent = "Actualisation en cours…";
+    byId("prediction-status").textContent = "Récupération des données du prochain GP…";
+  }
+  try {
+    const response = update
+      ? await fetch("http://127.0.0.1:8001/upcoming-race/refresh", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: "{}"
+        })
+      : await fetch("upcoming_race.json", {cache: "no-store"});
+    if (!response.ok) {
+      if (update) throw new Error((await response.json()).detail || "Actualisation indisponible.");
+      return;
+    }
+    const preview = await response.json();
+    if (!preview.year || !preview.race?.id || !Array.isArray(preview.drivers)) {
+      throw new Error("Données du prochain GP incomplètes.");
+    }
+    if (!update && refreshRaceButton.disabled) return;
+    upcomingRace = preview;
+    const year = preview.year;
+    let option = [...seasonSelect.options].find(item => item.value === year);
+    if (!option) {
+      option = new Option("", year);
+      seasonSelect.add(option, 0);
+    }
+    option.textContent = year + " · " + predictionRaces(year).length + " GP";
+    if (update || seasonSelect.value === year) {
+      const selectedId = update ? preview.race.id : raceSelect.value;
+      seasonSelect.value = year;
+      showSeason();
+      raceSelect.value = selectedId;
+      updateRace();
+      if (update && preview.notice) byId("prediction-status").textContent = preview.notice;
+    }
+  } catch (error) {
+    console.warn("Impossible de lire le prochain Grand Prix.", error);
+    if (update) {
+      byId("prediction-status").textContent = error instanceof TypeError
+        ? "API de prédiction indisponible. Vérifie le port 8001."
+        : error.message;
+    }
+  } finally {
+    if (update) {
+      refreshRaceButton.disabled = false;
+      refreshRaceButton.textContent = "Actualiser le prochain GP";
+    }
+  }
+}
+
+refreshRaceButton.addEventListener("click", () => loadUpcomingRace(true));
+loadUpcomingRace();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 <script src="boxbox-chat.js"></script>
