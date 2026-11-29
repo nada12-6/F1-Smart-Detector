@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box Box Scuderia Red · F1 Smart Detector</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0c;--panel:#141416;--line:#35353b;--ink:#f7f5f6;--muted:#b6b1ba;--red:#ff334f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 'Segoe UI',Arial,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ff8395;outline-offset:4px}
+.app{min-height:100vh;display:grid;grid-template-columns:216px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:radial-gradient(ellipse at 105% 93%,#45151e 0%,transparent 37%),#101012;display:flex;flex-direction:column;padding:28px 13px}
+.brand{padding:8px 8px 30px;text-align:center;font-weight:750}.mark{display:grid;place-items:center;margin:0 auto 15px;width:84px;height:59px;border-radius:50%;border-bottom:2px solid var(--red);box-shadow:0 9px 20px -12px var(--red);font-size:2.35rem;font-weight:900;font-style:italic;letter-spacing:-.12em;padding-right:.12em}
+nav{display:grid;gap:7px}nav button{display:flex;align-items:center;gap:12px;border:1px solid transparent;border-radius:10px;background:none;text-align:left;padding:.8rem;color:var(--muted)}nav button[aria-current="page"]{border-color:#50242d;border-left:3px solid var(--red);background:linear-gradient(100deg,#442028,#1b1418);color:var(--ink)}nav button:hover{background-color:#232126}.nav-icon{width:20px;text-align:center;color:#ff7186}
+.sidebar small{margin:auto 10px 0;color:var(--muted)}
+main{position:relative;isolation:isolate;overflow:hidden;min-width:0}main::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:20px;right:19%;width:430px;height:210px;border-radius:50%;border-top:2px solid #f38593;box-shadow:0 -12px 42px -17px #ff3858;opacity:.57;transform:rotate(-10deg);mask-image:linear-gradient(black,transparent 66%)}
+.wrap{max-width:1450px;margin:auto;padding:30px clamp(18px,3vw,44px) 44px}.page[hidden],[hidden]{display:none!important}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}.kicker{margin:0;color:var(--muted);font-size:.92rem}.kicker::before,h2.rule::before{content:"";display:inline-block;background:var(--red);width:24px;height:2px;margin-right:12px;vertical-align:middle}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4vw,3.3rem);line-height:1.08;letter-spacing:-.04em;margin-top:7px}h2{font-size:1.15rem}h3{font-size:1rem}.muted{color:var(--muted)}.badge{border:1px solid #5c525b;background:#151217;border-radius:8px;padding:6px 10px;white-space:nowrap;font-size:.85rem}
+.panel{background:linear-gradient(145deg,#19191c,#111113);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}.setup{display:grid;grid-template-columns:.7fr 1.25fr 1fr auto;gap:14px;align-items:end;margin-bottom:16px;padding:13px 16px}.field label{display:block;color:var(--muted);font-size:.88rem;margin-bottom:4px}.field select{width:100%;min-height:42px;padding:6px 11px;background:#101013;border:1px solid #424047;border-radius:8px;font-weight:650}.primary{background:#dd1938;color:#fff;border:1px solid #ff4d66;border-radius:8px;padding:9px 16px;min-height:42px;font-weight:700}.primary:hover{background:#b9112b}
+.race-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,1fr);gap:16px;margin-bottom:16px}.map{overflow:hidden;background:radial-gradient(ellipse at 68% 45%,#2a181e,transparent 62%),#151517}.map svg{display:block;width:100%;height:clamp(205px,23vw,320px)}.map-credit{font-size:.78rem;color:var(--muted)}a{color:#ff9bab}
+.podium{display:grid;gap:10px;margin-top:14px}.podium-row{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:12px;background:#101013;border:1px solid var(--line);border-radius:9px}.podium-row:first-child{background:linear-gradient(100deg,#58212b,#1d1417);border-color:#9d3647}.rank{color:var(--muted);font-variant-numeric:tabular-nums}.podium-row strong:last-child{font-size:1.35rem;white-space:nowrap}.caption{margin-top:12px;font-size:.9rem;color:var(--muted)}.table-wrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:440px}th,td{border-top:1px solid var(--line);text-align:left;padding:10px 8px}th{color:var(--muted);font-size:.88rem;font-weight:500}.score{display:flex;align-items:center;gap:12px}.meter{display:block;background:#38353c;flex:1;min-width:68px;border-radius:99px;height:9px;overflow:hidden}.meter span{display:block;height:100%;background:linear-gradient(90deg,#df1736,#ff4962);border-radius:99px}.score strong{width:56px;text-align:right;white-space:nowrap}
+.stack{display:grid;gap:16px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.race-link{width:100%;text-align:left;color:inherit;cursor:pointer}.race-link:hover{border-color:#ff627a}.race-link span{display:block;color:var(--muted);margin-top:4px}.intro{padding:24px}.intro p,.article p{margin:9px 0 14px;color:var(--muted)}.assistant-box{max-width:740px}.chat{display:grid;gap:8px}.chat input{background:#111114;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}.empty{padding:16px 0;color:var(--muted)}
+@media(max-width:1050px){.app{grid-template-columns:180px minmax(0,1fr)}.setup{grid-template-columns:repeat(3,minmax(0,1fr))}.setup .primary{grid-column:1/-1}.race-grid{grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr)}}
+@media(max-width:760px){.app{display:block}.sidebar{position:static;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;padding:0 0 10px;text-align:left}.mark{width:45px;height:32px;margin:0;font-size:1.45rem}.sidebar small{display:none}nav{display:flex;overflow:auto}nav button{flex:none;padding:8px;font-size:.9rem}.nav-icon{display:none}.race-grid,.cards{grid-template-columns:1fr}.heading{align-items:start;flex-direction:column}.setup{grid-template-columns:1fr}.wrap{padding-top:22px}}
+/* A trackside editorial cover, with the same controls on every screen. */
+:root{--bg:#0d0d10;--panel:#16161a;--line:#2c2b32;--muted:#b3aeb9;--red:#ff324e}
+.sidebar{background:linear-gradient(180deg,#151518,#101013 72%);padding-top:26px}
+.brand{text-align:left;padding:8px 10px 31px;display:flex;align-items:center;gap:10px;line-height:1.15}
+.mark{flex:0 0 40px;width:40px;height:38px;font-size:1rem;letter-spacing:.04em;padding:0;margin:0;border-radius:9px;border:1px solid #f65970;background:#d91c39;box-shadow:none;font-style:normal}
+nav button{width:100%;min-height:45px;transition:background .18s,color .18s,border-color .18s}
+nav button[aria-current="page"]{border-color:#674650;background:#341d25}
+main::before{display:none}
+.wrap{padding-top:32px}
+.heading{margin-bottom:8px}
+h1{font-family:'Arial Narrow','Segoe UI',sans-serif;font-weight:850}
+.hero{isolation:isolate;position:relative;display:grid;align-items:end;overflow:hidden;min-height:365px;padding:clamp(24px,4vw,52px);border:1px solid #423037;border-radius:18px;background:#1b1419}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;z-index:-1}
+.hero::before{background:radial-gradient(ellipse at 76% 56%,#6d2038,#17151d 56%,#121215)}
+.hero::after{background:linear-gradient(90deg,#100d11 0%,#151116e8 23%,#15111639 68%),linear-gradient(0deg,#0c0c10ac,transparent 55%)}
+.hero-copy{max-width:520px}
+.hero h1{margin:12px 0;font-size:clamp(2.7rem,6vw,5.5rem);max-width:9ch;line-height:.94;text-transform:uppercase;letter-spacing:-.055em}
+.hero h1 em{font-style:normal;color:#ff6278}
+.hero p{margin:15px 0 20px;color:#e0dbe0;max-width:35ch}
+.hero .kicker{margin:0}
+.hero .primary{padding-inline:20px}
+.archive-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.archive-strip div{padding:14px 18px}
+.archive-strip div+div{border-left:1px solid var(--line)}
+.archive-strip strong,.profile-stats strong{font-size:1.48rem;display:block;line-height:1.3;font-variant-numeric:tabular-nums}
+.archive-strip span,.profile-stats span{color:var(--muted);font-size:.88rem}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-head h2{font-size:1.35rem}
+.section-head .muted{font-size:.88rem}
+.explorer-controls{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px}
+.profile-layout{display:grid;grid-template-columns:minmax(200px,.9fr) minmax(0,1.5fr);gap:12px;margin-top:16px}
+.profile-card{border:1px solid #4a3842;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#50202f,transparent 62%),#131318}
+.profile-banner{padding:20px 16px 14px}
+.profile-banner small{color:#ff9bad;font-weight:750}.profile-banner h3{font-size:clamp(1.25rem,2.6vw,2rem);margin:3px 0 4px;line-height:1.12}
+.profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.profile-stats div{padding:10px 16px;border-bottom:1px solid var(--line)}
+.profile-stats div:nth-child(odd){border-right:1px solid var(--line)}
+.recent{min-width:0;padding:8px 4px 0 8px}
+.recent .table-wrap{margin-top:7px}
+.recent table{min-width:370px;font-size:.9rem}
+.recent th,.recent td{padding:7px 8px}
+.race-link{transition:transform .18s,border-color .18s}
+.race-link:hover{transform:translateY(-2px);border-color:#ab4f60}
+
+
+.map{background:#16161a}
+
+
+.map-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.map-type{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+
+
+
+
+
+.map-facts{margin:10px 0 4px;display:flex;gap:9px 16px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.map-facts strong{color:var(--ink);font-weight:650}
+.podium-row{background:#15151a}.podium-row:first-child{background:linear-gradient(90deg,#492232,#231a20);border-color:#a44458}
+@media(max-width:1050px){.profile-layout{grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr)}}
+@media(max-width:760px){.sidebar{padding:10px 12px}.brand{padding:1px 0 10px}.mark{flex-basis:36px;width:36px;height:34px}nav button{width:auto;min-height:42px}.hero{min-height:340px}.hero.has-photo::before{background-position:60% center}.hero::after{background:linear-gradient(90deg,#100d11df,#15111670 72%),linear-gradient(0deg,#0c0c10d9,transparent)}.archive-strip div{padding:10px 12px}.archive-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.archive-strip div:nth-child(3){border-left:0}.archive-strip div:nth-child(n+3){border-top:1px solid var(--line)}.profile-layout{grid-template-columns:1fr}.recent{padding:4px 0}.explorer-controls{grid-template-columns:1fr 1fr}.explorer-controls .entity-field{grid-column:1/-1;grid-row:2}.map-header{align-items:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Flat surfaces and tighter typography keep the data in focus. */
+:root{--bg:#121214;--panel:#19191b;--line:#343436;--ink:#f6f3ee;--muted:#bcb7b0;--red:#ef3545}
+.sidebar{background:#141416;border-right-color:#373639}
+.mark{background:#e82b3d;border:0;border-radius:4px}
+nav button{border-radius:4px}
+nav button[aria-current="page"]{background:#272426;border-color:#383436;border-left-color:var(--red)}
+.panel,.hero{border-radius:6px;background:var(--panel)}
+.hero{min-height:320px;border-color:var(--line);align-items:center}
+.hero h1{max-width:12ch;font-size:clamp(2.6rem,5.6vw,5rem)}
+.hero h1 em{color:inherit}
+.hero.has-photo::before{inset:0 0 0 35%;background:#18181a url("f1-leclerc-monza.jpg") 22% 78%/160% auto no-repeat}
+.hero::after{background:linear-gradient(90deg,#121213 34%,#121213e8 38%,#12121300 62%),linear-gradient(0deg,#121213bd,transparent 31%)}
+.hero-copy{max-width:380px}
+.hero-credit{position:absolute;bottom:10px;right:13px;padding:3px 8px;background:#141416d9;color:#e6e1db;font-size:.72rem;border-radius:3px}
+.hero-credit a{color:inherit}
+.kicker,.archive-strip strong,.profile-stats strong,.rank,.metric strong,.matrix td{font-family:Consolas,'Courier New',monospace}
+.kicker::before,h2.rule::before{width:15px;margin-right:9px}
+.profile-card{background:#151517;border:1px solid var(--line);border-top:2px solid var(--red);border-radius:5px}
+.profile-banner small{color:#f9828d}
+.badge,.map-type{border-radius:4px;background:#222124}
+.primary{border:0;border-radius:4px;background:#d92538}
+.podium-row,.field select{border-radius:5px}
+.podium-row:first-child{background:#302124;border-color:#784049}
+.race-link:hover{transform:none}
+.photo-frame{position:relative;overflow:hidden;aspect-ratio:804/318;background:#101011}
+.photo-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+#circuit-photo img:not(.maquette){object-fit:contain}
+.photo-frame img.maquette{position:absolute;inset:auto;top:-85.85%;left:-35.07%;width:197.264%;height:auto;max-width:none}
+.photo-frame .photo-empty{height:100%;display:grid;place-items:center;padding:12px;text-align:center;color:var(--muted);font-size:.88rem}
+.map{padding:0;overflow:hidden}
+.map-header{padding:14px 17px;margin:0}
+.map-copy{padding:0 17px 13px}
+.race-link .photo-frame{margin:-17px -17px 12px;border-radius:5px 5px 0 0}
+.race-link{overflow:hidden;min-height:100%;padding:17px}
+.race-link .photo-empty{margin:0}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.metric{padding:16px}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric strong{display:block;font-size:clamp(1.25rem,2.8vw,2rem);margin:3px 0}
+.metric span,.metric p{font-size:.9rem;color:var(--muted)}
+.evaluation-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+.matrix table{min-width:0}
+.matrix td{font-size:1.15rem}
+.matrix td[data-correct]{background:#262629}
+.matrix td[data-error]{color:#ff9ca6}
+.evaluation-note{margin:9px 0 0;color:var(--muted);font-size:.88rem}
+.eval-context{margin:9px 0 12px}
+.eval-context p+p{margin-top:9px}
+@media(max-width:815px){.evaluation-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric:nth-child(3){border-left:0}.metric:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:760px){.hero{min-height:375px;align-items:end;padding-bottom:40px}.hero.has-photo::before{inset:0;background-position:25% 78%;background-size:cover}.hero::after{background:linear-gradient(0deg,#111115 1%,#111115d9 44%,#11111528 93%)}.race-link .photo-frame{margin:-17px -17px 12px}}
+/* Paddock archive: warm paper tones, condensed data, restrained lighting. */
+:root{--bg:#161918;--panel:#212420;--line:#41443b;--ink:#f2eee1;--muted:#c0c0ae;--red:#eca371}
+body{font-family:'Segoe UI',Arial,sans-serif}
+.sidebar{background:#1a1d1a;border-color:#45473b}
+.brand{font-size:1rem;letter-spacing:-.02em}
+.mark{background:#df9a6c;color:#211c18;border-radius:50%;font:700 1.02rem Georgia,serif}
+nav button{font-weight:450;border-radius:8px}
+.nav-icon{color:#dfad89}
+nav button[aria-current="page"]{background:#30312a;border-color:#4a493b;border-left-color:#eea16c}
+.wrap{padding-top:28px}
+.stack{gap:20px}
+.panel,.hero{border-radius:13px;box-shadow:inset 0 1px #ffffff09}
+.panel{background:linear-gradient(150deg,#252821,#1e211e 68%)}
+.hero{min-height:clamp(345px,39vw,540px);align-items:end;border-color:#696454;padding:clamp(23px,4.8vw,60px);background:#262a23}
+.hero::before{background:radial-gradient(ellipse at 68% 12%,#526250,#272e28 53%,#1a1c19)}
+.hero.has-photo::before{inset:0;background:#1c211d url("f1-paddock-cover.jpg") center 58%/cover no-repeat}
+.hero::after{background:linear-gradient(90deg,#171914ee,#171914a8 29%,transparent 72%),linear-gradient(0deg,#151711d9,transparent 54%)}
+.hero-copy{max-width:550px}
+.hero h1{max-width:11ch;margin:13px 0 17px;font:400 clamp(3.05rem,6.5vw,6.55rem)/.91 Georgia,serif;text-transform:none;letter-spacing:-.06em}
+.hero h1 em{display:block;font-weight:400;font-style:italic;color:#eac7a2}
+.hero p{font-size:1.05rem;color:#eee7d9}
+.hero-credit{background:#171912c9;color:#dcd8c8;border-radius:5px}
+.heading h1{font:400 clamp(2rem,4.4vw,4rem)/1.04 Georgia,serif;letter-spacing:-.045em}
+.section-head h2{font:400 1.7rem/1.15 Georgia,serif}
+.kicker{font-weight:400;letter-spacing:.025em;color:#d7bc9e}
+.primary{background:#df9b6d;color:#221b15;border-radius:7px;font-weight:650}
+.primary:hover{background:#efb68e}
+.primary:disabled{opacity:.52;cursor:default}
+.text-button{background:none;border:0;padding:5px 0;color:#eed0ab;text-underline-offset:4px;text-decoration:underline}
+.field select{background:#1b1d19;border-color:#555748;border-radius:7px;font-weight:520}
+.field select:disabled{opacity:.65}
+.archive-strip strong,.profile-stats strong,.metric strong{font-size:clamp(1.3rem,2.3vw,1.85rem);font-weight:450;color:#f6e7cc}
+.profile-card{background:#1c211b;border-color:#4b5144;border-top-color:#ac9273;border-radius:9px}
+.profile-banner h3{font-family:Georgia,serif;font-weight:400;font-size:clamp(1.55rem,3vw,2.35rem)}
+.profile-banner small{color:#dbab82}
+.map-header{margin:0;padding:14px 17px}
+.map-copy{padding-top:6px}
+.photo-frame{background:#171b17;border-radius:4px}
+.race-link .photo-frame{border-radius:12px 12px 0 0}
+.race-status{margin:-10px 0 0}
+.race-grid,.setup{margin-bottom:0}
+.podium-row{background:#24271f;border-color:#484a3e}
+.podium-row:first-child{background:#373126;border-color:#76614c}
+.podium-team{font-size:.83rem;color:var(--muted)}
+.demo-podium{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+.meter span{background:#d99b70}
+a{color:#edc29e}
+button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#f3bf95}
+@media(max-width:960px){.demo-podium{grid-template-columns:1fr}}
+@media(max-width:760px){.hero{min-height:400px;padding-bottom:40px}.hero.has-photo::before{background-position:61% center}.hero::after{background:linear-gradient(0deg,#151810 1%,#151810bf 47%,#15181013 95%)}.hero h1{font-size:clamp(2.9rem,10vw,4.6rem)}.section-head h2{font-size:1.5rem}}
+</style>
+<link rel="stylesheet" href="boxbox.css">
+<link rel="stylesheet" href="pit-wall.css">
+<link rel="stylesheet" href="scuderia-red.css">
+</head>
+<body class="pit-wall scuderia">
+<div class="night-scene" aria-hidden="true">
+  <div class="night-spotlight" id="night-spotlight"></div>
+</div>
+<div class="app">
+<aside class="sidebar">
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span><span><strong>Box Box</strong><br><small>F1 Smart Detector</small></span></div>
+<nav aria-label="Navigation principale">
+<button type="button" data-page="dashboard" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Tableau de bord</button>
+<button type="button" data-page="prediction"><span class="nav-icon" aria-hidden="true">▥</span>Prédictions</button>
+<button type="button" data-page="circuits"><span class="nav-icon" aria-hidden="true">◎</span>Circuits</button>
+<button type="button" data-page="performance"><span class="nav-icon" aria-hidden="true">◔</span>Performances</button>
+<button type="button" data-page="method"><span class="nav-icon" aria-hidden="true">◇</span>Méthodologie</button>
+<button type="button" data-page="assistant"><span class="nav-icon" aria-hidden="true">◫</span>Assistant</button>
+</nav>
+</aside>
+<main><div class="wrap">
+<section id="prediction" class="page stack" hidden>
+<header class="heading"><div><p class="kicker" id="season-title"></p><h1 id="race-title"></h1></div></header>
+<form class="panel setup" id="prediction-form">
+<div class="field"><label for="season">Saison</label><select id="season"></select></div>
+<div class="field"><label for="race">Grand Prix</label><select id="race"></select></div>
+<div class="field"><label for="model">Modèle</label><select id="model"><option value="xgboost">XGBoost</option><option value="randomForest">Random Forest</option></select></div>
+<button class="primary" id="run-prediction" type="submit">Afficher la prédiction</button>
+</form>
+<p class="caption race-status" id="prediction-status" role="status"></p>
+<div class="race-grid">
+<section class="panel map">
+<div class="map-header"><h2 class="rule" id="circuit-name"></h2><button type="button" class="text-button" id="circuit-view" hidden>Voir le visuel</button></div>
+<div id="circuit-graphic"></div>
+<div class="photo-frame" id="circuit-photo" hidden></div>
+<div class="map-copy">
+<div class="map-facts"><strong id="circuit-location"></strong><span id="circuit-archive"></span></div>
+<p class="map-credit" id="circuit-credit"></p>
+</div>
+</section>
+<section class="panel"><h2 class="rule">Podium du Grand Prix</h2><div class="podium" id="historical-podium"></div><p class="caption" id="historical-status"></p></section>
+</div>
+<section class="panel" id="estimates" hidden><h2 class="rule" id="estimates-title">Podium estimé</h2><div class="podium demo-podium" id="podium"></div><div class="table-wrap"><table>
+<thead><tr><th scope="col">Rang</th><th scope="col">Pilote</th><th scope="col">Grille</th><th scope="col">Chance de Top 3</th></tr></thead>
+<tbody id="driver-table"></tbody>
+</table></div></section>
+</section>
+<section id="dashboard" class="page stack">
+<header class="hero" id="dashboard-hero">
+<div class="hero-spotlight" id="hero-spotlight" aria-hidden="true"></div>
+<div class="hero-copy">
+  <p class="kicker">F1 Smart Detector</p>
+  <div class="start-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <h1 class="hero-title" aria-label="Box Box">
+    <span class="title-word">Box</span>
+    <span class="title-word title-word-outline">Box</span>
+  </h1>
+  <span class="edition">Scuderia Red</span>
+  <p class="hero-summary">Les Grands Prix, les pilotes et les écuries depuis 2014.</p>
+  <button type="button" class="primary" data-open="prediction">Explorer les Grands Prix</button>
+</div>
+<figure class="hero-artwork">
+  <img src="boxbox-grid-lineup.png" alt="Monoplaces de Formule 1 alignées devant des bandes aux couleurs des écuries" fetchpriority="high">
+  <span class="artwork-sweep" aria-hidden="true"></span>
+</figure>
+</header>
+<section class="panel archive-strip" aria-label="Couverture de l’historique">
+<div><strong id="archive-years"></strong><span>Saisons couvertes</span></div>
+<div><strong id="archive-races"></strong><span>Grands Prix</span></div>
+<div><strong id="archive-drivers"></strong><span>Pilotes</span></div>
+<div><strong id="archive-teams"></strong><span>Écuries</span></div>
+</section>
+<div class="section-head"><h2 class="rule">Pilotes et écuries</h2><span class="muted">Résultats des Grands Prix · Hors sprints</span></div>
+<section class="panel" aria-label="Explorateur historique">
+<div class="explorer-controls">
+<div class="field"><label for="profile-type">Explorer</label><select id="profile-type"><option value="drivers">Pilotes</option><option value="constructors">Écuries</option></select></div>
+<div class="field entity-field"><label id="profile-label" for="profile-entity">Pilote</label><select id="profile-entity"></select></div>
+<div class="field"><label for="profile-year">Période</label><select id="profile-year"></select></div>
+</div>
+<div class="profile-layout">
+<article class="profile-card">
+<div class="profile-banner"><small id="profile-caption"></small><h3 id="profile-name"></h3><p class="muted" id="profile-nationality"></p></div>
+<div class="profile-stats" id="profile-stats"></div>
+</article>
+<section class="recent">
+<h3>Derniers résultats disponibles</h3><p class="empty" id="profile-empty" hidden>Aucun résultat pour cette période.</p>
+<div class="table-wrap" id="profile-table"><table><thead><tr><th scope="col">Grand Prix</th><th scope="col" id="profile-context">Écurie</th><th scope="col" id="profile-result">Résultat</th><th scope="col">Points</th></tr></thead><tbody id="profile-results"></tbody></table></div>
+</section>
+</div>
+</section>
+<div class="section-head"><h2 class="rule">Circuits à découvrir</h2><button type="button" class="text-button" data-open="circuits">Voir les 33 circuits</button></div>
+<div class="cards" id="race-cards"></div>
+</section>
+<section id="circuits" class="page stack" hidden>
+<header class="heading"><div><p class="kicker">Atlas de course</p><h1>Circuits</h1></div></header>
+<div class="panel circuit-filter">
+  <div class="field"><label for="circuit-search">Rechercher un circuit</label><input id="circuit-search" type="search" placeholder="Monaco, Suzuka, Bahreïn…"></div>
+  <div class="field"><label for="circuit-season">Saison</label><select id="circuit-season"><option value="all">Toutes les saisons</option></select></div>
+  <p id="circuit-count" class="muted" role="status"></p>
+</div>
+<div class="cards" id="circuit-cards"></div>
+<p class="map-credit">Tracés de référence adaptés de <a href="https://github.com/bacinger/f1-circuits">f1-circuits, Tomislav Bacinger</a> · Licence MIT.</p>
+<dialog class="panel archive-circuit" id="archive-circuit" aria-labelledby="archive-circuit-title">
+  <div class="section-head">
+    <h2 id="archive-circuit-title"></h2>
+    <form method="dialog"><button class="text-button" type="submit" autofocus>Fermer</button></form>
+  </div>
+  <div id="archive-circuit-map"></div>
+  <p class="caption" id="archive-circuit-details"></p>
+</dialog>
+</section>
+<section id="performance" class="page stack" hidden>
+<header class="heading"><div><p class="kicker">Évaluation</p><h1>Performances</h1></div></header>
+<div class="section-head"><h2 class="rule" id="evaluated-model"></h2><div class="field"><label for="evaluation-model">Modèle évalué</label><select id="evaluation-model"><option value="xgboost">XGBoost</option><option value="randomForest">Random Forest</option></select></div><span class="muted" id="evaluation-period"></span></div>
+<section class="panel metric-grid" aria-label="Mesures du modèle" id="evaluation-metrics"></section>
+<div class="evaluation-grid">
+  <section class="panel matrix">
+    <h2 class="rule">Matrice de confusion</h2>
+    <div class="table-wrap"><table aria-label="Résultat réel par prédiction">
+      <thead><tr><th scope="col">Résultat réel</th><th scope="col">Prédit hors Top 3</th><th scope="col">Prédit Top 3</th></tr></thead>
+      <tbody id="evaluation-matrix"></tbody>
+    </table></div>
+    <p class="evaluation-note" id="evaluation-interpretation"></p>
+  </section>
+  <section class="panel">
+    <h2 class="rule">Protocole</h2>
+    <div class="eval-context" id="evaluation-context"></div>
+    <p class="evaluation-note">Source : évaluation locale sur <code>f1_dataset_final.csv</code>.</p>
+  </section>
+</div>
+</section>
+<section id="method" class="page article" hidden>
+<header class="heading"><div><p class="kicker">Données et modèles</p><h1>Méthodologie</h1></div></header>
+<div class="panel"><h2>Prédire une place dans le Top 3</h2><p>Random Forest et XGBoost utilisent treize variables, dont la grille et l’historique du pilote et de l’écurie. Chaque modèle est entraîné une seule fois sur 2014–2024, puis évalué sur 2025–2026. Les historiques peuvent utiliser les courses déjà disputées au moment de la prédiction. Le classement estimé présente les trois pilotes ayant les scores les plus élevés.</p><h2>Lire les estimations</h2><p>Il s’agit de simulations historiques calculées sur les courses intégrées au dataset. La liste des partants provient des résultats archivés. Chaque pourcentage est un score individuel et les trois pilotes affichés peuvent être classés dans un autre ordre à l’arrivée.</p><h2>Lire l’historique</h2><p>Les profils résument les résultats de Grand Prix présents dans f1_merged_2014.csv, avec une saison 2026 partielle. Les engagements comptent les Grands Prix distincts. Les victoires et podiums utilisent la position finale disponible. Pour une écurie, deux pilotes sur le même podium comptent pour deux podiums.</p></div>
+</section>
+<section id="assistant" class="page article" hidden>
+    <header class="heading">
+        <div>
+            <p class="kicker">Questions sur la Formule 1</p>
+            <h1>Assistant</h1>
+        </div>
+    </header>
+
+    <div class="panel assistant-box">
+        <h2>F1 AI Assistant</h2>
+        <p>Pose une question sur les règlements de la Formule 1.</p>
+
+        <div class="chat">
+            <label for="question">Ta question</label>
+            <input id="question"
+                   placeholder="What are the safety car rules?">
+
+            <button id="send-question" class="primary" type="button">
+                Envoyer
+            </button>
+
+            <div id="chat-answer" style="white-space: pre-wrap;"></div>
+        </div>
+    </div>
+</section>
+</div></main>
+</div>
+<script src="f1-history.js"></script>
+<script src="boxbox-circuits.js"></script>
+<script src="boxbox-predictions.js"></script>
+<script src="boxbox-lighting.js" defer></script>
+<script>
+const circuitPreviews = {
+  monaco: {
+    image: "f1-circuit-monaco.png", imageLabel: "Vue de Monaco issue de la maquette"
+  },
+  silverstone: {
+    image: "f1-circuit-silverstone.jpg", imageLabel: "Vue satellite de Silverstone",
+    source: "https://commons.wikimedia.org/wiki/File:Silverstone_Circuit,_July_2,_2018_SkySat_(cropped).jpg"
+  },
+  monza: {
+    image: "f1-circuit-monza.jpg", imageLabel: "Vue satellite de Monza",
+    source: "https://commons.wikimedia.org/wiki/File:Autodromo_Nazionale_Monza,_April_22,_2018_SkySat_(cropped).jpg"
+  }
+};
+const modelNames = {xgboost: "XGBoost", randomForest: "Random Forest"};
+const teamColours = {
+  "ferrari": "#ff6373", "mercedes": "#60dec8", "red bull": "#838fff",
+  "mclaren": "#ffb369", "aston martin": "#6cd4ab", "williams": "#7ab9ff",
+  "alpine": "#f29ac4", "haas": "#d8dce7", "sauber": "#b9e576",
+  "racing bulls": "#9aa6ff", "alphatauri": "#adc8ef", "toro rosso": "#82aaff",
+  "renault": "#ffd274", "racing point": "#f7a4cc", "force india": "#f7a4cc",
+  "audi": "#f2e2aa", "cadillac": "#dfd9bf"
+};
+
+function teamLabel(name) {
+  const label = document.createElement("span");
+  label.className = "timing-team";
+  label.textContent = name;
+  const key = Object.keys(teamColours).find(team => name.toLowerCase().includes(team));
+  label.style.setProperty("--team-accent", teamColours[key] ?? "#bdc5d8");
+  return label;
+}
+
+function positionLabel(value, rank) {
+  const label = document.createElement("span");
+  label.className = "timing-position";
+  label.textContent = value;
+  if (rank >= 1 && rank <= 3) label.dataset.podium = rank;
+  return label;
+}
+const byId = id => document.getElementById(id);
+const nav = document.querySelectorAll("[data-page]");
+const seasonSelect = byId("season");
+const raceSelect = byId("race");
+
+function selectedRace() {
+  return f1History.seasons[seasonSelect.value].find(race => race.id === raceSelect.value);
+}
+
+function showSeason(preferredCircuit) {
+  const races = f1History.seasons[seasonSelect.value];
+  raceSelect.replaceChildren();
+  for (const race of races) {
+    raceSelect.add(new Option(String(race.round).padStart(2, "0") + " · " + race.title, race.id));
+  }
+  const preferred = races.find(race => race.circuitRef === preferredCircuit);
+  if (preferred) raceSelect.value = preferred.id;
+  updateRace();
+}
+
+function openPage(id) {
+  document.querySelectorAll(".page").forEach(page => { page.hidden = page.id !== id; });
+  nav.forEach(button => {
+    if (button.dataset.page === id) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+
+function showCircuitPhoto(frame, race) {
+  const photo = document.createElement("img");
+  photo.alt = race.imageLabel;
+  photo.classList.toggle("maquette", !race.source);
+  photo.addEventListener("error", () => {
+    if (frame.firstChild !== photo) return;
+    const message = document.createElement("span");
+    message.className = "photo-empty";
+    message.textContent = "Image du circuit indisponible.";
+    frame.replaceChildren(message);
+  }, {once:true});
+  frame.replaceChildren(photo);
+  photo.src = race.image;
+}
+
+function trackGraphic(race, decorative = false) {
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNamespace, "svg");
+  svg.setAttribute("class", "track-illustration");
+  svg.setAttribute("viewBox", "0 0 640 260");
+  if (decorative) {
+    svg.setAttribute("aria-hidden", "true");
+  } else {
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Tracé de référence · " + race.circuit);
+  }
+  for (const layer of ["depth", "halo", "border", "line"]) {
+    const path = document.createElementNS(svgNamespace, "path");
+    path.setAttribute("class", "track-" + layer);
+    path.setAttribute("d", boxboxCircuits[race.circuitRef].path);
+    svg.append(path);
+  }
+  return svg;
+}
+
+function updateCircuit(race, showPhoto = false) {
+  const preview = circuitPreviews[race.circuitRef];
+  const graphic = byId("circuit-graphic");
+  const frame = byId("circuit-photo");
+  const toggle = byId("circuit-view");
+  const credit = byId("circuit-credit");
+  toggle.hidden = !preview;
+  toggle.textContent = showPhoto ? "Voir le tracé" : "Voir le visuel";
+  frame.hidden = !showPhoto;
+  graphic.hidden = showPhoto;
+  if (!showPhoto) {
+    graphic.replaceChildren(trackGraphic(race));
+    credit.textContent = "Tracé de référence · Tomislav Bacinger (MIT) · Configuration selon la source";
+    return;
+  }
+  showCircuitPhoto(frame, preview);
+  credit.textContent = "Visuel de la maquette fournie";
+  if (preview.source) {
+    const source = document.createElement("a");
+    source.href = preview.source;
+    source.textContent = "Planet Labs / Wikimedia Commons";
+    const license = document.createElement("a");
+    license.href = "https://creativecommons.org/licenses/by-sa/4.0/";
+    license.textContent = "CC BY-SA 4.0";
+    credit.replaceChildren("Vue satellite de 2018 · ", source, " · ", license);
+  }
+}
+
+byId("circuit-view").addEventListener("click", () => {
+  updateCircuit(selectedRace(), byId("circuit-photo").hidden);
+});
+
+function updateRace() {
+  const race = selectedRace();
+  if (!race) return;
+  const date = race.date.split("-").reverse().join("/");
+  byId("season-title").textContent = "Saison " + seasonSelect.value + " · Manche " + race.round;
+  byId("race-title").textContent = race.title;
+  byId("circuit-name").textContent = race.circuit;
+  updateCircuit(race);
+  const country = {UK: "Royaume-Uni", Italy: "Italie"}[race.country] ?? race.country;
+  byId("circuit-location").textContent = [race.location, country].filter(Boolean).join(" · ");
+  byId("circuit-archive").textContent = date + " · " + numberFormat.format(boxboxCircuits[race.circuitRef].length / 1000) + " km";
+  const historical = byId("historical-podium");
+  historical.replaceChildren();
+  for (const driver of race.podium) {
+    const row = document.createElement("div");
+    row.className = "podium-row";
+    const position = document.createElement("span");
+    position.className = "rank";
+    position.textContent = "P" + driver.position;
+    const name = document.createElement("strong");
+    name.textContent = driver.name;
+    const team = document.createElement("span");
+    team.className = "podium-team";
+    team.textContent = driver.team;
+    row.append(position, name, team);
+    historical.append(row);
+  }
+  byId("historical-status").textContent = race.podium.length
+    ? "Classement issu du jeu de données du projet."
+    : race.hasResults ? "Aucun podium renseigné." : "Aucun résultat disponible dans le jeu de données.";
+  resetPrediction();
+}
+
+function resetPrediction() {
+  const race = selectedRace();
+  const available = Boolean(boxboxPredictions.races[race?.id]?.length);
+  byId("run-prediction").disabled = !available;
+  byId("podium").replaceChildren();
+  byId("estimates").hidden = true;
+  let status = "Simulation historique · Choisis un modèle pour afficher ses estimations.";
+  if (!available) {
+    status = "Les données nécessaires à la prédiction de cette manche ne sont pas disponibles.";
+  }
+  byId("prediction-status").textContent = status;
+}
+
+function renderEstimates() {
+  const scores = boxboxPredictions.races[selectedRace().id];
+  if (!scores?.length) return;
+  const model = byId("model").value;
+  const ranked = [...scores].sort((a, b) =>
+    b[model] - a[model] || (a.grid ?? Infinity) - (b.grid ?? Infinity) || a.id - b.id
+  );
+  const podium = byId("podium");
+  const table = byId("driver-table");
+  podium.replaceChildren();
+  table.replaceChildren();
+  ranked.forEach((driver, index) => {
+    const rank = String(index + 1).padStart(2, "0");
+    const score = percentage.format(driver[model]);
+    if (index < 3) {
+      const card = document.createElement("div");
+      card.className = "podium-row";
+      const number = document.createElement("span");
+      number.className = "rank";
+      number.textContent = rank;
+      const name = document.createElement("strong");
+      name.textContent = driver.name;
+      const team = document.createElement("small");
+      team.textContent = driver.team;
+      name.append(team);
+      const estimate = document.createElement("strong");
+      estimate.textContent = score;
+      card.append(number, name, estimate);
+      podium.append(card);
+    }
+    const row = table.insertRow();
+    row.style.setProperty("--entry-delay", Math.min(index, 7) * 36 + "ms");
+    row.insertCell().append(positionLabel(rank, index + 1));
+    const driverCell = row.insertCell();
+    const driverName = document.createElement("strong");
+    driverName.className = "timing-driver";
+    driverName.textContent = driver.name;
+    driverCell.append(driverName, teamLabel(driver.team));
+    row.insertCell().append(positionLabel(driver.grid === null ? "—" : "P" + driver.grid));
+    const scoreCell = row.insertCell();
+    const scoreBar = document.createElement("div");
+    scoreBar.className = "score";
+    const meter = document.createElement("span");
+    meter.className = "meter";
+    meter.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("span");
+    fill.style.width = driver[model] * 100 + "%";
+    meter.append(fill);
+    const value = document.createElement("strong");
+    value.textContent = score;
+    scoreBar.append(meter, value);
+    scoreCell.append(scoreBar);
+  });
+  byId("estimates").hidden = false;
+  byId("estimates-title").textContent = "Podium estimé · " + modelNames[model];
+  byId("prediction-status").textContent = modelNames[model] + " · Entraînement " + boxboxPredictions.evaluation.trainPeriod + " · Simulation historique.";
+}
+
+nav.forEach(button => button.addEventListener("click", () => openPage(button.dataset.page)));
+document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => openPage(button.dataset.open)));
+seasonSelect.addEventListener("change", () => showSeason());
+raceSelect.addEventListener("change", updateRace);
+byId("model").addEventListener("change", () => {
+  if (byId("estimates").hidden) resetPrediction();
+  else renderEstimates();
+});
+byId("prediction-form").addEventListener("submit", event => {
+  event.preventDefault();
+  renderEstimates();
+  if (!byId("estimates").hidden) byId("estimates").scrollIntoView({block:"nearest"});
+});
+
+const numberFormat = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 2});
+const percentage = new Intl.NumberFormat("fr-FR", {style:"percent", minimumFractionDigits:1, maximumFractionDigits:1});
+
+function renderPerformance() {
+  const model = byId("evaluation-model").value;
+  const evaluation = boxboxPredictions.evaluation;
+  const result = evaluation.models[model];
+  byId("evaluated-model").textContent = modelNames[model];
+  byId("evaluation-period").textContent = "Test " + evaluation.testPeriod + " · 2026 partielle";
+  for (const id of ["evaluation-metrics", "evaluation-matrix", "evaluation-context"]) {
+    byId(id).replaceChildren();
+  }
+  const metrics = [
+    ["Exactitude", result.accuracy, "Part de prédictions correctes"],
+    ["Précision Top 3", result.precision, "Podiums réels parmi les Top 3 prédits"],
+    ["Rappel Top 3", result.recall, "Podiums réels détectés par le modèle"],
+    ["Score F1", result.f1, "Équilibre entre précision et rappel"]
+  ];
+  for (const [label, score, definition] of metrics) {
+    const card = document.createElement("div");
+    card.className = "metric";
+    const name = document.createElement("span");
+    const value = document.createElement("strong");
+    const description = document.createElement("p");
+    name.textContent = label;
+    value.textContent = percentage.format(score);
+    description.textContent = definition;
+    card.append(name, value, description);
+    byId("evaluation-metrics").append(card);
+  }
+  result.matrix.forEach((counts, rowIndex) => {
+    const row = byId("evaluation-matrix").insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = rowIndex === 0 ? "Hors Top 3" : "Top 3";
+    row.append(label);
+    counts.forEach((count, column) => {
+      const cell = row.insertCell();
+      cell.textContent = numberFormat.format(count);
+      cell.setAttribute(column === rowIndex ? "data-correct" : "data-error", "");
+    });
+  });
+  const [missed, found] = result.matrix[1];
+  byId("evaluation-interpretation").textContent = found + " podiums détectés sur " + (found + missed) + ".";
+  const testEnd = evaluation.testEnd.split("-").reverse().join("/");
+  for (const detail of [
+    "Entraînement " + evaluation.trainPeriod + " · " + numberFormat.format(evaluation.trainRows) + " lignes. Le même modèle est utilisé sur les deux saisons de test.",
+    "La matrice applique un seuil de 50 %.",
+    "Test " + evaluation.testPeriod + " · " + numberFormat.format(evaluation.testRows) + " lignes sur " + evaluation.testRaces + " Grands Prix, jusqu’au " + testEnd + ".",
+    "Par course, les trois scores les plus élevés retrouvent " + percentage.format(result.top3Rate) + " des places de podium. Les trois pilotes sont trouvés dans " + percentage.format(result.exactPodium) + " des courses.",
+    "Une prédiction systématique « hors Top 3 » donne " + percentage.format(result.baseline) + " d’exactitude sur ce test."
+  ]) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = detail;
+    byId("evaluation-context").append(paragraph);
+  }
+}
+
+byId("evaluation-model").addEventListener("change", renderPerformance);
+renderPerformance();
+const profileType = byId("profile-type");
+const profileEntity = byId("profile-entity");
+const profileYear = byId("profile-year");
+const archivePeriod = f1History.years[0] + "–" + f1History.years.at(-1);
+
+function renderProfile() {
+  const isConstructor = profileType.value === "constructors";
+  const entity = f1History[profileType.value].find(item => item.id === profileEntity.value);
+  const season = profileYear.value;
+  const stats = season === "all" ? entity.all : entity.seasons[season];
+  const period = season === "all" ? archivePeriod : season;
+
+  byId("profile-caption").textContent = (entity.code || "Écurie") + " · " + period;
+  byId("profile-name").textContent = entity.name;
+  byId("profile-nationality").textContent = entity.nationality
+    ? "Nationalité : " + entity.nationality
+    : "";
+  byId("profile-context").textContent = isConstructor ? "Date" : "Écurie";
+  byId("profile-result").textContent = isConstructor ? "Meilleur résultat" : "Résultat";
+  byId("profile-empty").hidden = Boolean(stats);
+  byId("profile-table").hidden = !stats;
+  const statCards = byId("profile-stats");
+  const results = byId("profile-results");
+  statCards.replaceChildren();
+  results.replaceChildren();
+  if (!stats) return;
+
+  for (const [label, value] of Object.entries({
+    Engagements: stats.races, Victoires: stats.wins, Podiums: stats.podiums, Points: stats.points
+  })) {
+    const item = document.createElement("div");
+    const figure = document.createElement("strong");
+    const caption = document.createElement("span");
+    figure.textContent = numberFormat.format(value);
+    caption.textContent = label;
+    item.append(figure, caption);
+    statCards.append(item);
+  }
+  for (const [index, event] of stats.recent.entries()) {
+    const row = results.insertRow();
+    row.style.setProperty("--entry-delay", index * 40 + "ms");
+    const date = isConstructor && event.context
+      ? event.context.split("-").reverse().join("/")
+      : event.context;
+    row.insertCell().textContent = event.race + " · " + event.year;
+    const contextCell = row.insertCell();
+    if (isConstructor) contextCell.textContent = date;
+    else contextCell.append(teamLabel(date));
+    row.insertCell().append(positionLabel(event.result, Number(event.result.slice(1))));
+    row.insertCell().textContent = numberFormat.format(event.points);
+  }
+}
+
+function updateProfileOptions() {
+  const isConstructor = profileType.value === "constructors";
+  byId("profile-label").textContent = isConstructor ? "Écurie" : "Pilote";
+  profileEntity.replaceChildren();
+  for (const item of f1History[profileType.value]) {
+    profileEntity.add(new Option(item.name, item.id));
+  }
+  const featuredId = isConstructor ? "6" : "844";
+  if (Array.from(profileEntity.options).some(option => option.value === featuredId)) {
+    profileEntity.value = featuredId;
+  }
+  renderProfile();
+}
+
+byId("archive-years").textContent = archivePeriod;
+byId("archive-races").textContent = numberFormat.format(f1History.raceCount);
+byId("archive-drivers").textContent = numberFormat.format(f1History.drivers.length);
+byId("archive-teams").textContent = numberFormat.format(f1History.constructors.length);
+profileYear.add(new Option("Toutes les saisons", "all"));
+for (const year of [...f1History.years].reverse()) {
+  profileYear.add(new Option(year === 2026 ? "2026 (partielle)" : String(year), String(year)));
+}
+profileType.addEventListener("change", updateProfileOptions);
+profileEntity.addEventListener("change", renderProfile);
+profileYear.addEventListener("change", renderProfile);
+updateProfileOptions();
+
+function circuitCard(race, year) {
+  const button = document.createElement("button");
+  button.className = "panel race-link";
+  button.type = "button";
+  const title = document.createElement("strong");
+  const location = document.createElement("small");
+  title.textContent = race.circuit;
+  location.textContent = race.location + " · " + numberFormat.format(boxboxCircuits[race.circuitRef].length / 1000) + " km";
+  button.append(trackGraphic(race, true), title, location);
+  button.addEventListener("click", () => {
+    if (!boxboxPredictions.testSeasons.includes(Number(year))) {
+      byId("archive-circuit-title").textContent = race.circuit;
+      byId("archive-circuit-map").replaceChildren(trackGraphic(race));
+      byId("archive-circuit-details").textContent = race.title + " · " + year + " · " + location.textContent;
+      byId("archive-circuit").showModal();
+      return;
+    }
+    seasonSelect.value = year;
+    showSeason(race.circuitRef);
+    raceSelect.value = race.id;
+    updateRace();
+    openPage("prediction");
+  });
+  return button;
+}
+
+const seasonKeys = Object.keys(f1History.seasons).reverse();
+const circuitIndex = new Map();
+for (const year of seasonKeys) {
+  if (boxboxPredictions.testSeasons.includes(Number(year))) {
+    seasonSelect.add(new Option(year + " · " + f1History.seasons[year].length + " GP", year));
+  }
+  byId("circuit-season").add(new Option(year, year));
+  for (const race of f1History.seasons[year]) {
+    if (!circuitIndex.has(race.circuitRef)) circuitIndex.set(race.circuitRef, {race, year});
+  }
+}
+
+function searchKey(value) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
+function renderCircuitGallery() {
+  const year = byId("circuit-season").value;
+  const races = year === "all"
+    ? [...circuitIndex.values()]
+    : [...new Map(f1History.seasons[year].map(race => [race.circuitRef, {race, year}])).values()];
+  const search = searchKey(byId("circuit-search").value.trim());
+  const matches = races
+    .filter(({race}) => searchKey([race.circuit, race.location, race.country, race.title].join(" ")).includes(search))
+    .sort((a, b) => a.race.circuit.localeCompare(b.race.circuit));
+  byId("circuit-cards").replaceChildren(...matches.map(item => circuitCard(item.race, item.year)));
+  byId("circuit-count").textContent = matches.length ? matches.length + " circuit(s)" : "Aucun circuit trouvé.";
+}
+
+byId("circuit-search").addEventListener("input", renderCircuitGallery);
+byId("circuit-season").addEventListener("change", renderCircuitGallery);
+renderCircuitGallery();
+for (const ref of Object.keys(circuitPreviews)) {
+  const race = f1History.seasons["2025"].find(entry => entry.circuitRef === ref);
+  byId("race-cards").append(circuitCard(race, "2025"));
+}
+seasonSelect.value = "2025";
+showSeason("monaco");
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<script src="boxbox-chat.js"></script>
+</body>
+</html>
