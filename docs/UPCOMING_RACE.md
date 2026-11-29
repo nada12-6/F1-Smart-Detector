@@ -12,6 +12,8 @@ Après une mise à jour via le terminal, rechargez Box Box et sélectionnez le G
 
 Le script choisit le prochain GP avec un horaire publié. Il importe les résultats manquants depuis Jolpica, récupère la grille publiée auprès d’OpenF1 et exécute les scripts de features dans un dossier temporaire. L’API lit `data/processed/upcoming_race_features.csv` et le sélecteur lit `frontend/upcoming_race.json`. Si la grille complète est indisponible, la course affiche **En attente de la grille**. Les modèles sauvegardés sont réutilisés.
 
+Les grilles et les features déjà enregistrées restent disponibles dans le sélecteur après l’actualisation du prochain GP. Ces données restent locales à chaque copie du projet.
+
 ## Pour expliquer le code en présentation
 
 1. `upcoming_race_data.py` lit les API. **Jolpica** fournit le calendrier et les résultats historiques. **OpenF1** fournit les positions de départ. Ce fichier relie aussi les pilotes et les écuries aux identifiants du projet.

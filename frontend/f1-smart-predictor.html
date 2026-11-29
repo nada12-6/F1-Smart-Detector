@@ -421,12 +421,16 @@ const nav = document.querySelectorAll("[data-page]");
 const seasonSelect = byId("season");
 const raceSelect = byId("race");
 let upcomingRace;
+let savedRaces = {};
 
 function predictionRaces(year) {
   const races = f1History.seasons[year] ?? [];
-  if (upcomingRace?.year !== year) return races;
-  return [...races.filter(race => race.id !== upcomingRace.race.id), upcomingRace.race]
-    .sort((a, b) => a.round - b.round);
+  const byRaceId = new Map(races.map(race => [race.id, race]));
+  for (const preview of Object.values(savedRaces)) {
+    if (preview.year === year) byRaceId.set(preview.race.id, preview.race);
+  }
+  if (upcomingRace?.year === year) byRaceId.set(upcomingRace.race.id, upcomingRace.race);
+  return [...byRaceId.values()].sort((a, b) => a.round - b.round);
 }
 
 function selectedRace() {
@@ -556,7 +560,7 @@ function updateRace() {
     historical.append(row);
   }
   byId("historical-status").textContent = race.podium.length
-    ? "Classement issu du jeu de données du projet."
+    ? (race.podiumSource === "Jolpica" ? "Classement de la course fourni par Jolpica." : "Classement issu du jeu de données du projet.")
     : race.hasResults ? "Aucun podium renseigné." : "Aucun résultat disponible dans le jeu de données.";
   resetPrediction();
 }
@@ -566,7 +570,7 @@ let pendingPrediction;
 function predictionDrivers(race) {
   return upcomingRace && race?.id === upcomingRace.race.id
     ? upcomingRace.drivers
-    : boxboxPredictions.races[race?.id];
+    : savedRaces[race?.id]?.drivers ?? boxboxPredictions.races[race?.id];
 }
 
 function resetPrediction() {
@@ -581,6 +585,8 @@ function resetPrediction() {
   let status = "Simulation historique · Choisis un modèle pour afficher ses estimations.";
   if (upcoming) {
     status = available ? "Prédiction avant course · Grille publiée." : "En attente de la grille.";
+  } else if (savedRaces[race?.id]) {
+    status = "Prédiction calculée avec la grille enregistrée avant la course.";
   } else if (!available) {
     status = "Les données nécessaires à la prédiction de cette manche ne sont pas disponibles.";
   }
@@ -712,7 +718,7 @@ async function renderEstimates() {
   });
   byId("estimates").hidden = false;
   byId("estimates-title").textContent = "Podium estimé · " + modelNames[model];
-  const predictionType = race.id === upcomingRace?.race.id
+  const predictionType = race.id === upcomingRace?.race.id || savedRaces[race.id]
     ? "Prédiction avant course."
     : "Simulation historique.";
   byId("prediction-status").textContent = modelNames[model] + " · Entraînement " + boxboxPredictions.evaluation.trainPeriod + " · " + predictionType;
@@ -966,18 +972,23 @@ async function loadUpcomingRace(update = false) {
     }
     if (!update && refreshRaceButton.disabled) return;
     upcomingRace = preview;
-    const year = preview.year;
-    let option = [...seasonSelect.options].find(item => item.value === year);
-    if (!option) {
-      option = new Option("", year);
-      seasonSelect.add(option, 0);
+    savedRaces = preview.saved_races ?? {};
+    const years = new Set([preview.year, ...Object.values(savedRaces).map(item => item.year)]);
+    for (const year of years) {
+      let option = [...seasonSelect.options].find(item => item.value === year);
+      if (!option) {
+        option = new Option("", year);
+        seasonSelect.add(option, 0);
+      }
+      option.textContent = year + " · " + predictionRaces(year).length + " GP";
     }
-    option.textContent = year + " · " + predictionRaces(year).length + " GP";
-    if (update || seasonSelect.value === year) {
+    if (update || years.has(seasonSelect.value)) {
       const selectedId = update ? preview.race.id : raceSelect.value;
-      seasonSelect.value = year;
+      if (update) seasonSelect.value = preview.year;
       showSeason();
-      raceSelect.value = selectedId;
+      if ([...raceSelect.options].some(option => option.value === selectedId)) {
+        raceSelect.value = selectedId;
+      }
       updateRace();
       if (update && preview.notice) byId("prediction-status").textContent = preview.notice;
     }

@@ -65,28 +65,46 @@ def compute_features(history, entrants):
 
 def write_preview(info, season, drivers, features=None):
     payload = {"year": str(season), "race": info, "drivers": drivers}
-    if features is None:
-        features = pd.read_csv(PROCESSED / "f1_dataset_final.csv", nrows=0).drop(columns="position_order")
+    saved = read_previews()
+    if drivers:
+        saved[info["id"]] = payload.copy()
+    payload["saved_races"] = saved
 
     with TemporaryDirectory(prefix=".upcoming-", dir=PROCESSED) as temp:
-        csv_temp = Path(temp) / PREVIEW_CSV.name
         json_temp = Path(temp) / PREVIEW_JSON.name
-        features.to_csv(csv_temp, index=False)
         json_temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        csv_temp.replace(PREVIEW_CSV)
+        if features is not None:
+            if PREVIEW_CSV.is_file():
+                old_features = pd.read_csv(PREVIEW_CSV)
+                other_races = old_features.loc[old_features["race_id"].ne(int(info["id"]))]
+                if not other_races.empty:
+                    features = pd.concat([other_races, features], ignore_index=True)
+            csv_temp = Path(temp) / PREVIEW_CSV.name
+            features.to_csv(csv_temp, index=False)
+            csv_temp.replace(PREVIEW_CSV)
         json_temp.replace(PREVIEW_JSON)
     return payload
 
 
+def read_previews():
+    """Read saved race metadata, including the previous single-race format."""
+    if not PREVIEW_JSON.is_file():
+        return {}
+    current = json.loads(PREVIEW_JSON.read_text(encoding="utf-8"))
+    saved = current.get("saved_races", {})
+    if current["drivers"]:
+        saved[current["race"]["id"]] = {key: current[key] for key in ("year", "race", "drivers")}
+    return saved
+
+
 def saved_preview(race_id):
     """Reuse saved rows only when both files contain this same race."""
-    if not PREVIEW_JSON.is_file() or not PREVIEW_CSV.is_file():
+    saved = read_previews().get(str(race_id))
+    if not saved or not PREVIEW_CSV.is_file():
         return None
-    saved = json.loads(PREVIEW_JSON.read_text(encoding="utf-8"))
-    if saved["race"]["id"] != str(race_id) or not saved["drivers"]:
-        return None
-    saved_races = pd.read_csv(PREVIEW_CSV, usecols=["race_id"])["race_id"]
-    if len(saved_races) == len(saved["drivers"]) and saved_races.eq(race_id).all():
+    features = pd.read_csv(PREVIEW_CSV, usecols=["race_id", "driver_id"])
+    saved_drivers = features.loc[features["race_id"].eq(race_id), "driver_id"]
+    if sorted(saved_drivers) == sorted(driver["id"] for driver in saved["drivers"]):
         return saved
     return None
 
@@ -112,11 +130,16 @@ def refresh(selection=None):
             raise
         saved = saved_preview(record["race_id"])
         if saved:
-            return {**saved, "notice": "OpenF1 est temporairement inaccessible. Dernière grille enregistrée."}
+            payload = write_preview(info, target_key[0], saved["drivers"])
+            return {**payload, "notice": "OpenF1 est temporairement inaccessible. Dernière grille enregistrée."}
         waiting = write_preview(info, target_key[0], [])
         return {**waiting, "notice": "En attente de la grille. OpenF1 est temporairement inaccessible."}
 
     if not grid:
+        saved = saved_preview(record["race_id"])
+        if saved:
+            return {**write_preview(info, target_key[0], saved["drivers"]),
+                    "notice": "Dernière grille enregistrée pour ce GP."}
         print(f"{record['race_name']} ({target_key[0]}): En attente de la grille.")
         return write_preview(info, target_key[0], [])
 
